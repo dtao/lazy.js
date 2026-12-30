@@ -38,4 +38,27 @@ describe("merge", function () {
       expect(merged[key].constructor.name).toEqual(object_a[key].constructor.name);
     }
   });
+
+  it("should merge ObjectLikeSequence instances", function () {
+    var a = Lazy({ kaas: { lekker: true } });
+    var b = Lazy({ kaas: { gouds: true } });
+    expect(a.merge(b).value()).toEqual({
+      kaas: {
+        lekker: true,
+        gouds: true
+      }
+    });
+  });
+
+  it("should merge derived ObjectLikeSequence instances with plain objects", function () {
+    var result = Lazy({ a: 1, b: 2 })
+      .merge(Lazy({ b: 20, c: 30 }).pick(['c']), { d: 4 })
+      .toObject();
+    expect(result).toEqual({
+      a: 1,
+      b: 2,
+      c: 30,
+      d: 4
+    });
+  });
 });
