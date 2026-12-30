@@ -4243,9 +4243,13 @@
   MergedSequence.prototype = Object.create(ObjectLikeSequence.prototype);
 
   MergedSequence.prototype.each = function each(fn) {
-    var others  = this.others,
+    var others  = [],
         mergeFn = this.mergeFn || mergeObjects,
         keys    = {};
+
+    forEach(this.others, function(other) {
+      others.push(other instanceof ObjectLikeSequence ? other.toObject() : other);
+    });
 
     var iteratedFullSource = this.parent.each(function(value, key) {
       var merged = value;
