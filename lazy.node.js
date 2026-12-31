@@ -71,12 +71,16 @@ StreamedSequence.prototype.each = function(fn) {
 
 /**
  * Creates a {@link Sequence} of lines as they are read from a file.
+ * Accepts both LF and CRLF, regardless of the host operating system.
  *
  * @return {Sequence} A sequence comprising the lines in the underlying file, as
  *     they are read.
  */
 StreamedSequence.prototype.lines = function() {
-  return this.split(os.EOL || "\n");
+  // Keep the native delimiter for toStream(), independent of input line endings.
+  var lines = this.split(os.EOL || "\n");
+  lines.splitLines = true;
+  return lines;
 };
 
 function FileStreamSequence(path, encoding) {
