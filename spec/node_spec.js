@@ -47,6 +47,43 @@ describe("working with streams", function() {
 
   // TODO: Figure out a smart way to test HTTP streams and other types of
   // streams as well.
+  it("reads LF and CRLF lines even when CRLF spans chunks", function() {
+    var stream = new MemoryStream(),
+        lines = [],
+        finished = jasmine.createSpy();
+
+    Lazy(stream).lines().each(function(line) {
+      lines.push(line);
+    }).onComplete(finished);
+
+    stream.write("one\r");
+    stream.write("\ntwo\n\r\nthree\rfour\r");
+    stream.end();
+
+    waitsFor(toBeCalled(finished));
+    runs(function() {
+      expect(lines).toEqual(["one", "two", "", "three\rfour\r"]);
+    });
+  });
+
+  it("keeps carriage returns when explicitly splitting on LF", function() {
+    var stream = new MemoryStream(),
+        pieces = [],
+        finished = jasmine.createSpy();
+
+    Lazy(stream).split("\n").each(function(piece) {
+      pieces.push(piece);
+    }).onComplete(finished);
+
+    stream.write("one\r\ntwo\n");
+    stream.end();
+
+    waitsFor(toBeCalled(finished));
+    runs(function() {
+      expect(pieces).toEqual(["one\r", "two", ""]);
+    });
+  });
+
   it("can split the contents of the stream, as if it were a string", function() {
     var stream = fs.createReadStream("./spec/data/haiku.txt"),
         words  = [];

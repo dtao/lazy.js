@@ -5963,7 +5963,8 @@
   };
 
   SplitStreamSequence.prototype.stringEach = function each(fn) {
-    var delimiter  = this.delimiter,
+    var splitLines = this.splitLines,
+        delimiter  = splitLines ? "\n" : this.delimiter,
         pieceIndex = 0,
         buffer = '',
         bufferIndex = 0;
@@ -5972,7 +5973,11 @@
       buffer += chunk;
       var delimiterIndex;
       while ((delimiterIndex = buffer.indexOf(delimiter)) >= 0) {
-        var piece = buffer.substr(0,delimiterIndex);
+        var end = delimiterIndex;
+        if (splitLines && buffer.charAt(end - 1) === "\r") {
+          --end;
+        }
+        var piece = buffer.substr(0, end);
         buffer = buffer.substr(delimiterIndex+delimiter.length);
         if (fn(piece,pieceIndex++) === false) {
           return false;
